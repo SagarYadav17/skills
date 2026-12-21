@@ -21,6 +21,8 @@ def findings() -> list[str]:
     found = []
     names = git("diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR").split(b"\0")
     for name in (item.decode("utf-8", "surrogateescape") for item in names if item):
+        if name.startswith(".obsidian/"):
+            continue  # App settings and plugin code, not notes; minified plugins match the patterns.
         text = git("show", ":" + name).decode("utf-8", "replace")
         for number, line in enumerate(text.splitlines(), 1):
             if any(pattern.search(line) for pattern in SECRET_PATTERNS):

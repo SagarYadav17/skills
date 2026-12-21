@@ -53,6 +53,11 @@ class VaultPreCommitTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("Note.md:2", result.stderr)
             self.assertNotIn("hunter2", result.stderr)
+            run("reset", "-q")
+            (vault / ".obsidian/plugins/x").mkdir(parents=True)
+            (vault / ".obsidian/plugins/x/main.js").write_text("token=abcdefgh\n")
+            run("add", ".obsidian")
+            self.assertEqual(hook().returncode, 0)
 
 
 class SharedContextTests(unittest.TestCase):
