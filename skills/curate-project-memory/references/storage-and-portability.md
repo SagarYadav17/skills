@@ -7,7 +7,7 @@ Keep these layers separate:
 1. Durable knowledge in the user's Obsidian-compatible vault.
 2. Optional concise session summaries outside that vault.
 
-Do not capture complete raw conversation transcripts in the public plugin.
+Do not capture complete raw conversation transcripts in the public skill.
 
 ## Machine-local configuration
 
