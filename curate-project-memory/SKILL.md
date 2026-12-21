@@ -1,6 +1,6 @@
 ---
 name: curate-project-memory
-description: Share curated project context across coding agents through a local Obsidian-compatible vault, with optional project knowledge in Notion. Use PMC to register a project, resume work, save checkpoints, retrieve notes, or review knowledge. Automatic orientation and saving are opt-in.
+description: Share curated project context across coding agents through a local Obsidian-compatible vault. Use PMC to register a project, resume work, save checkpoints, retrieve notes, or review knowledge. The vault can sync to a private Git remote for read-only access on a phone. Automatic orientation and saving are opt-in.
 ---
 
 # Curate Project Memory
@@ -27,7 +27,7 @@ Read `references/project-profiles.md` when choosing registration defaults.
 
 Read `references/local-similarity.md` before building or querying the optional machine-local similarity index.
 
-Read `references/notion-project-knowledge.md` when the user requests Notion project knowledge or links a project to Notion.
+Read `references/git-sync.md` when the user wants the vault in a Git remote, on a phone, or protected by the pre-commit secret check.
 
 Read `references/storage-and-portability.md` for setup or project registration. Read `references/automatic-orientation.md` when the user wants the vault added as a project source or wants future sessions to load project notes without a prompt. Read `references/durable-note-policy.md` before promoting, changing, or removing knowledge. Read `references/note-structure.md` when creating notes. Read `references/context-packs.md` when orienting or resuming work. Read `references/knowledge-health.md` before auditing a vault. Read `references/code-traceability.md` when relating notes to source files. Read `references/branch-awareness.md` before promoting knowledge discovered on a branch or worktree. Read `references/drift-detection.md` before creating or running verification checks. Read `references/coverage.md` before assessing documentation coverage. Read `references/team-collaboration.md` before configuring shared-vault ownership or reviews. Read `references/exports.md` before creating a portable brief or audit artifact. Read `references/obsidian-companion.md` when installing, configuring, or responding to review actions from the optional Obsidian companion.
 

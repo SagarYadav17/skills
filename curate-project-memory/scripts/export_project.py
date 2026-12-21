@@ -10,14 +10,11 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+from check_vault_health import SECRET_PATTERNS
+
 
 FRONTMATTER = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 PROPERTY = re.compile(r"^([A-Za-z_][\w-]*):\s*(.*)$")
-SECRET_PATTERNS = (
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
-    re.compile(r"\b(?:api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*[^\s]+", re.I),
-    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
-)
 
 
 def properties(text: str) -> dict[str, str]:

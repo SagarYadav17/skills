@@ -17,10 +17,18 @@ CODE_PATH = re.compile(r"^\s+path:\s*['\"]?([^'\"\n]+)['\"]?\s*$", re.MULTILINE)
 WIKILINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]")
 WINDOWS_PATH = re.compile(r"(?<![\w-])[A-Za-z]:\\(?:[^\s<>:\"|?*]+\\)*[^\s<>:\"|?*]*")
 UNIX_PATH = re.compile(r"(?<![\w.])/(?:home|Users|mnt|var|opt|srv)/[^\s)\]]+")
+# Credential names, also with a prefix such as DB_PASSWORD, AWS_SECRET_ACCESS_KEY or DISCORD_BOT_TOKEN.
+# Bare "token" and "secret" need a prefix, so prose such as "token: refresh works" does not match.
+SECRET_NAME = (r"(?:[A-Za-z0-9.]+[_-])*(?:api[_-]?key|access[_-]?key|secret[_-]?(?:access[_-]?)?key|access[_-]?token"
+               r"|client[_-]?secret|[A-Za-z0-9]+[_-](?:token|secret)|password|passwd|pwd|[A-Za-z0-9]+[_-]pass)")
+# The value must not be a placeholder (<...>, $VAR, {{...}}, ***), an empty literal (None, null, true, false)
+# or a code expression (name(...), name[...]).
+SECRET_VALUE = r"""\s*[:=](?!=)\s*["'`]?(?![<${]|\*{3}|[A-Za-z_][\w.]*\s*[(\[]|(?:None|null|nil|true|false)\b)[^\s"'`]"""
 SECRET_PATTERNS = (
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
-    re.compile(r"\b(?:api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*[^\s]+", re.I),
-    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----"),
+    re.compile(r"(?<![A-Za-z0-9])" + SECRET_NAME + SECRET_VALUE, re.I),
+    re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}"
+               r"|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9-]{10,})\b"),
 )
 REQUIRED = {
     "project": {"project_id", "status"},

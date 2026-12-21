@@ -13,6 +13,46 @@ sys.path.insert(0, str(SCRIPTS))
 import project_context as pm
 from build_context_pack import rank_context
 import candidate_lifecycle as lifecycle
+from check_vault_health import SECRET_PATTERNS
+
+
+class SecretPatternTests(unittest.TestCase):
+    def found(self, text):
+        return any(pattern.search(text) for pattern in SECRET_PATTERNS)
+
+    def test_prefixed_names_and_known_formats_are_detected(self):
+        for text in ("DB_PASSWORD=hunter2hunter", "AWS_SECRET_ACCESS_KEY=abcd1234", "DISCORD_BOT_TOKEN=abc.def_g",
+                     "TOMCAT_KEYSTORE_PASS=changeit", "admin password: Passw0rd.123", 'CLIENT_SECRET = "abc123"',
+                     "api_key: sk123", "id AKIAABCDEFGHIJKLMNOP", "glpat-abcdefghijklmnopqrstu",
+                     '{"completed": ["password: hunter2"]}'):
+            self.assertTrue(self.found(text), text)
+
+    def test_placeholders_code_and_prose_are_not_detected(self):
+        for text in ("DB_PASSWORD=<in password manager>", 'CLIENT_SECRET = "<in password manager>"',
+                     "PASSWORD=${DB_PASSWORD}", "password: {{password}}", "password: ***",
+                     'password = meeting_data.get("password")', 'ACCESS_TOKEN = token_data["access_token"]',
+                     'token_use == "id"', "passed: 12 of 12", "Pass: 7 packages", "Passwords: never stored.",
+                     "token: refresh flow works", "secret: rotated", "ACCESS_TOKEN = None", "api_key: null"):
+            self.assertFalse(self.found(text), text)
+
+
+class VaultPreCommitTests(unittest.TestCase):
+    def test_hook_blocks_staged_secrets_and_hides_values(self):
+        with tempfile.TemporaryDirectory(prefix="pmc-hook-") as name:
+            vault = Path(name)
+            run = lambda *a: subprocess.run(["git", "-C", name, *a], check=True, capture_output=True)
+            run("init", "-q", "-b", "main")
+            hook = lambda: subprocess.run([sys.executable, str(SCRIPTS / "vault_pre_commit.py")], cwd=name, capture_output=True, text=True)
+            (vault / "Note.md").write_text("DB_PASSWORD=<in password manager>\n")
+            run("add", "Note.md")
+            self.assertEqual(hook().returncode, 0)
+            (vault / "Note.md").write_text("ok\nDB_PASSWORD=hunter2hunter\n")
+            self.assertEqual(hook().returncode, 0)  # Only staged content counts.
+            run("add", "Note.md")
+            result = hook()
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Note.md:2", result.stderr)
+            self.assertNotIn("hunter2", result.stderr)
 
 
 class SharedContextTests(unittest.TestCase):
