@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- Skill `pms-ticket-sync`: makes a PMS import file with new and updated tickets from a PMS export, git history and the changelog. The script checks the PMS import rules before it writes the file. The author map stays in `~/.config/pms-ticket-sync/config.json`.
 - The skills have their own repository. Install them with `npx skills add SagarYadav17/skills`. The Git history of the skills came from `SagarYadav17/dotfiles`.
 - `LICENSE`: MIT.
 - `curate-project-memory`: `references/git-sync.md` and `scripts/vault_pre_commit.py`. A Git pre-commit hook blocks vault commits that look like they hold secrets. The hook skips `.obsidian/`.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "PMS Ticket Sync"
+  short_description: "Update PMS tickets from git history and the changelog"
+  default_prompt: "Use $pms-ticket-sync to update this PMS export from the git history and the changelog."
